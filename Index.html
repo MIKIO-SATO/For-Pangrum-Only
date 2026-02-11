@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For แป้งร่ำ 💖</title>
+
+<style>
+body{
+margin:0;
+font-family:-apple-system,BlinkMacSystemFont,sans-serif;
+background:linear-gradient(135deg,#ff9a9e,#fad0c4);
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+overflow:hidden;
+color:white;
+}
+
+#lockScreen{
+position:fixed;
+width:100%;
+height:100%;
+background:#ff6f91;
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+z-index:999;
+}
+
+.popup{
+backdrop-filter:blur(25px);
+background:rgba(255,255,255,0.15);
+padding:30px;
+border-radius:30px;
+width:90%;
+max-width:420px;
+text-align:center;
+box-shadow:0 20px 50px rgba(0,0,0,0.3);
+}
+
+button{
+padding:10px 18px;
+border:none;
+border-radius:25px;
+margin:6px;
+cursor:pointer;
+transition:.3s;
+}
+button:hover{
+transform:scale(1.1);
+}
+
+.meter{
+height:12px;
+background:rgba(255,255,255,0.3);
+border-radius:20px;
+margin:15px 0;
+overflow:hidden;
+}
+.meterFill{
+height:100%;
+background:#ff4b5c;
+width:0%;
+transition:.4s;
+}
+
+.heart{
+position:fixed;
+bottom:-10px;
+animation:floatUp linear forwards;
+}
+@keyframes floatUp{
+to{transform:translateY(-110vh);opacity:0;}
+}
+</style>
+</head>
+<body>
+
+<div id="lockScreen">
+<h2>ใส่รหัสวันสำคัญ 💖</h2>
+<input type="password" id="pass">
+<br>
+<button onclick="unlock()">ปลดล็อก</button>
+</div>
+
+<div class="popup" id="game" style="display:none;">
+<h3 id="question"></h3>
+<div id="answers"></div>
+
+<div class="meter">
+<div class="meterFill" id="meterFill"></div>
+</div>
+
+<p id="progress"></p>
+<p id="rank"></p>
+</div>
+
+<audio autoplay loop id="bgMusic">
+<source src="https://www.bensound.com/bensound-music/bensound-romantic.mp3">
+</audio>
+
+<script>
+const password="7";
+
+let score=0;
+let current=0;
+
+const questions=[];
+
+// สร้าง 100 คำถามจริง ๆ
+for(let i=1;i<=100;i++){
+questions.push({
+q:"คำถามข้อที่ "+i+" 💕 ถ้าถามว่ารักเค้ามากไหม?",
+a:[
+{text:"รักที่สุด 💖",point:1},
+{text:"ก็รักแหละ 😆",point:0}
+]
+});
+}
+
+// สุ่มคำถาม
+questions.sort(()=>Math.random()-0.5);
+
+function unlock(){
+if(document.getElementById("pass").value===password){
+document.getElementById("lockScreen").style.display="none";
+document.getElementById("game").style.display="block";
+loadQuestion();
+}else{
+alert("รหัสผิดนะ 😝");
+}
+}
+
+function loadQuestion(){
+if(current>=questions.length){
+endGame();
+return;
+}
+
+document.getElementById("question").innerText=questions[current].q;
+const ans=document.getElementById("answers");
+ans.innerHTML="";
+
+questions[current].a.forEach(option=>{
+const btn=document.createElement("button");
+btn.innerText=option.text;
+btn.onclick=()=>{
+score+=option.point;
+current++;
+loadQuestion();
+};
+ans.appendChild(btn);
+});
+
+document.getElementById("progress").innerText=
+"ข้อ "+(current+1)+" / 100 | คะแนน: "+score;
+
+updateMeter();
+}
+
+function updateMeter(){
+let percent=(score/100)*100;
+document.getElementById("meterFill").style.width=percent+"%";
+}
+
+function endGame(){
+let rank="";
+if(score<30) rank="ระดับ Friend Zone 😆";
+else if(score<60) rank="ระดับ Sweet Couple 💕";
+else if(score<90) rank="ระดับ คลั่งรัก 💖";
+else rank="ระดับ SSS รักสุดหัวใจ 👑";
+
+document.getElementById("question").innerHTML=
+"จบแล้ว 💖 รักแป้งร่ำที่สุดเลยนะ 🥰";
+document.getElementById("answers").innerHTML="";
+document.getElementById("progress").innerText=
+"คะแนนรวม: "+score+"/100";
+document.getElementById("rank").innerText=rank;
+
+confetti();
+}
+
+function createHeart(){
+const heart=document.createElement("div");
+heart.innerHTML="💖";
+heart.classList.add("heart");
+heart.style.left=Math.random()*100+"vw";
+heart.style.fontSize=(Math.random()*20+15)+"px";
+heart.style.animationDuration=(Math.random()*3+3)+"s";
+document.body.appendChild(heart);
+setTimeout(()=>heart.remove(),6000);
+}
+setInterval(createHeart,300);
+
+function confetti(){
+for(let i=0;i<150;i++) createHeart();
+}
+
+document.body.addEventListener("click",()=>{
+document.getElementById("bgMusic").play();
+});
+</script>
+
+</body>
+</html>
